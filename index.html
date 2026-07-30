@@ -313,6 +313,96 @@
             letter-spacing: 0.15em;
         }
 
+        /* ── OPERATOR MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            position: relative;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            padding: 0;
+            max-width: 320px;
+            width: 90%;
+        }
+        .modal-header {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            letter-spacing: 0.1em;
+        }
+        .modal-close:hover {
+            color: var(--accent-color);
+        }
+        .modal-photo-wrap {
+            position: relative;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .modal-photo-wrap img {
+            width: 100%;
+            display: block;
+            filter: grayscale(15%) contrast(1.05);
+        }
+        /* CRT scanline overlay */
+        .modal-photo-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.08) 2px,
+                rgba(0, 0, 0, 0.08) 4px
+            );
+            pointer-events: none;
+        }
+        .modal-caption {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-color);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* clickable status dot */
+        .brand .status {
+            cursor: pointer;
+        }
+        .brand .status:hover::before {
+            background-color: var(--text-color);
+        }
+
         @media (max-width: 900px) {
             .container {
                 grid-template-columns: 1fr;
@@ -366,6 +456,7 @@
 
                 <div class="aside-footer">
                     <p>© 2026 HAOTONG BAO. ALL RIGHTS RESERVED.</p>
+                    <button class="theme-toggle" id="photoToggle">[ IDENTIFY OPERATOR ]</button>
                     <button class="theme-toggle" id="themeToggle">[ MODE // DARK ]</button>
                 </div>
             </div>
@@ -519,11 +610,47 @@
 
         document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 
+        // ── OPERATOR MODAL ──
+        function openModal() {
+            document.getElementById('operatorModal').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('operatorModal').classList.remove('active');
+        }
+
+        // Button A: [ IDENTIFY OPERATOR ]
+        document.getElementById('photoToggle').addEventListener('click', openModal);
+
+        // Button B: click the blinking status dot (easter egg)
+        document.querySelector('.brand .status').addEventListener('click', openModal);
+
+        // Close on overlay click or ESC
+        document.getElementById('operatorModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
             loadPublications();
             renderCV();
         });
     </script>
+
+    <!-- OPERATOR MODAL -->
+    <div class="modal-overlay" id="operatorModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span>OPERATOR // IDENTITY CONFIRMED</span>
+                <button class="modal-close" onclick="closeModal()">[ CLOSE ]</button>
+            </div>
+            <div class="modal-photo-wrap">
+                <img src="photo.png" alt="Haotong Bao">
+            </div>
+            <div class="modal-caption">HAOTONG BAO // SJTU-AI // NODE_01</div>
+        </div>
+    </div>
 </body>
 </html>
