@@ -331,7 +331,7 @@
             border: 1px solid var(--border-color);
             background: var(--bg-color);
             padding: 0;
-            max-width: 320px;
+            max-width: 420px;
             width: 90%;
         }
         .modal-header {
@@ -346,6 +346,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            white-space: nowrap;
         }
         .modal-close {
             background: none;
@@ -529,9 +531,10 @@
                 const linkHTML = pub.links
                     .map(link => `<a href="${link.url}" target="_blank">${link.label}</a>`)
                     .join('');
-                const overflow = i >= PUB_PREVIEW ? ' pub-hidden" data-overflow="true' : '';
+                const cls = i >= PUB_PREVIEW ? 'pub-row pub-hidden' : 'pub-row';
+                const overflow = i >= PUB_PREVIEW ? ' data-overflow="true"' : '';
                 return `
-                    <div class="pub-row${overflow}">
+                    <div class="${cls}"${overflow}>
                         <div class="pub-year">// ${pub.year}</div>
                         <div class="pub-detail">
                             <div class="title">${pub.title}</div>
@@ -580,11 +583,12 @@
 
         function initTheme() {
             const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+            const theme = savedTheme || 'light';
 
             if (theme === 'light') {
                 document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
             }
             updateThemeButton(theme);
         }
@@ -608,8 +612,6 @@
             updateThemeButton(newTheme);
         }
 
-        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-
         // ── OPERATOR MODAL ──
         function openModal() {
             document.getElementById('operatorModal').classList.add('active');
@@ -618,24 +620,27 @@
             document.getElementById('operatorModal').classList.remove('active');
         }
 
-        // Button A: [ IDENTIFY OPERATOR ]
-        document.getElementById('photoToggle').addEventListener('click', openModal);
-
-        // Button B: click the blinking status dot (easter egg)
-        document.querySelector('.brand .status').addEventListener('click', openModal);
-
-        // Close on overlay click or ESC
-        document.getElementById('operatorModal').addEventListener('click', function(e) {
-            if (e.target === this) closeModal();
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeModal();
-        });
-
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
             loadPublications();
             renderCV();
+
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // Button A: [ IDENTIFY OPERATOR ]
+            document.getElementById('photoToggle').addEventListener('click', openModal);
+
+            // Button B: click the blinking status dot (easter egg)
+            document.querySelector('.brand .status').addEventListener('click', openModal);
+
+            // Close on overlay click or ESC
+            document.getElementById('operatorModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
         });
     </script>
 
